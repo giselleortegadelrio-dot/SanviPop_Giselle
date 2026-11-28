@@ -12,7 +12,6 @@ const photo = document.getElementById("photo") as HTMLImageElement;
 const photoInput = document.getElementById("photoInput") as HTMLInputElement;
 const photoLabel = photoInput.closest("label") as HTMLLabelElement;
 
-// Los ids "name" y "email" están repetidos en el HTML: buscamos dentro de cada zona
 const profileInfo = document.getElementById("profileInfo") as HTMLDivElement;
 const nameText = profileInfo.querySelector("#name") as HTMLHeadingElement;
 const emailText = profileInfo.querySelector("#email small") as HTMLElement;
@@ -53,30 +52,19 @@ const cancelPasswordBtn = document.getElementById(
 
 const logoutLink = document.getElementById("logout") as HTMLAnchorElement;
 
-// Si la URL trae un id (profile.html?id=4) se muestra ese usuario; si no, el propio
 const idParam = new URLSearchParams(location.search).get("id");
 const profileId = idParam ? Number(idParam) : undefined;
 
-/**
- * Muestra el nombre y el email en la página y en el formulario de edición.
- * @param name Nombre del usuario.
- * @param email Email del usuario.
- */
 function renderNameAndEmail(name: string, email: string): void {
   nameText.textContent = name;
   emailText.textContent = email;
 
-  // defaultValue permite restaurar estos valores con reset() al cancelar
   nameInput.defaultValue = name;
   nameInput.value = name;
   emailInput.defaultValue = email;
   emailInput.value = email;
 }
 
-/**
- * Rellena la página con los datos del usuario.
- * @param user Usuario a mostrar.
- */
 function showProfile(user: User): void {
   photo.src = user.photo;
   photo.alt = user.name;
@@ -87,33 +75,22 @@ function showProfile(user: User): void {
   linkBought.href = `index.html?user=${user.id}&status=bought`;
   linkFavorites.href = `index.html?user=${user.id}&status=bookmarks`;
 
-  // En el perfil de otra persona no se puede editar nada
   [editProfileBtn, editPasswordBtn, photoLabel].forEach(element =>
     element.classList.toggle("d-none", !user.me)
   );
 }
 
-/**
- * Muestra en el mapa la ubicación del usuario.
- * @param user Usuario a mostrar.
- */
 function showLocation(user: User): void {
   const coordinates = { latitude: user.lat, longitude: user.lng };
   const mapService = new MapService(coordinates, "map");
   mapService.createMarker(coordinates);
 }
 
-/**
- * Alterna entre la información del perfil y uno de los formularios de edición.
- * @param formBox Contenedor del formulario que se muestra u oculta.
- * @param editing Si es true se muestra el formulario; si es false, la información.
- */
 function toggleForm(formBox: HTMLDivElement, editing: boolean): void {
   profileInfo.classList.toggle("d-none", editing);
   formBox.classList.toggle("d-none", !editing);
 }
 
-/** Marca el segundo campo como inválido mientras no coincida con el primero. */
 function validatePasswords(): void {
   password2Input.setCustomValidity(
     passwordInput.value === password2Input.value ? "" : "Passwords must match"
@@ -180,7 +157,6 @@ photoInput.addEventListener("change", async (): Promise<void> => {
   } catch (error) {
     alert(ErrorUtils.getMessage(error, "Could not update the photo"));
   }
-  // Permite elegir de nuevo el mismo archivo si hiciera falta
   photoInput.value = "";
 });
 
@@ -190,7 +166,6 @@ logoutLink.addEventListener("click", (event: Event): void => {
   location.assign("login.html");
 });
 
-/** Comprueba la sesión y carga el perfil. */
 async function init(): Promise<void> {
   try {
     await authService.checkToken();

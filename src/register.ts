@@ -24,15 +24,13 @@ const lngInput = registerForm.elements.namedItem("lng") as HTMLInputElement;
 const photoInput = registerForm.elements.namedItem("photo") as HTMLInputElement;
 const imgPreview = document.getElementById("imgPreview") as HTMLImageElement;
 
-// Si ya hay una sesión válida, no hace falta registrarse
 authService
   .checkToken()
   .then(() => location.assign("index.html"))
   .catch(() => {
-    // Sin sesión válida: nos quedamos en el registro
+    //opcional
   });
 
-// Rellenamos la ubicación (campos de solo lectura)
 MyGeolocation.getLocation()
   .then(coords => {
     latInput.value = String(coords.latitude);
@@ -43,7 +41,6 @@ MyGeolocation.getLocation()
     lngInput.placeholder = "Location not available";
   });
 
-/** Marca el segundo email como inválido mientras no coincida con el primero. */
 function validateEmails(): void {
   email2Input.setCustomValidity(
     emailInput.value === email2Input.value ? "" : "Emails must match"
@@ -53,7 +50,6 @@ function validateEmails(): void {
 emailInput.addEventListener("input", validateEmails);
 email2Input.addEventListener("input", validateEmails);
 
-// Vista previa de la foto (en base64, que es lo que se enviará al servidor)
 photoInput.addEventListener("change", async (): Promise<void> => {
   const file = photoInput.files?.[0];
   if (!file) {
@@ -75,7 +71,6 @@ registerForm.addEventListener("submit", async (event: Event): Promise<void> => {
     photo: imgPreview.src,
   };
 
-  // La ubicación es opcional: solo se envía si se ha podido obtener
   if (latInput.value && lngInput.value) {
     userInfo.lat = Number(latInput.value);
     userInfo.lng = Number(lngInput.value);

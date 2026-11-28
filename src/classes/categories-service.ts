@@ -10,7 +10,6 @@ export class CategoriesService {
     this.#http = new Http();
   }
 
-  /** Obtiene todas las categorías de productos. */
   async getAll(): Promise<Category[]> {
     const resp = await this.#http.get<CategoriesResponse>(
       `${SERVER}/categories`

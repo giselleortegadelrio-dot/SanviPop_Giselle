@@ -28,7 +28,6 @@ const imageInput = newProductForm.elements.namedItem(
 const imgPreview = document.getElementById("imgPreview") as HTMLImageElement;
 const logoutLink = document.getElementById("logout") as HTMLAnchorElement;
 
-/** Rellena el desplegable con las categorías del servidor. */
 async function loadCategories(): Promise<void> {
   try {
     const categories = await categoriesService.getAll();
@@ -45,7 +44,6 @@ async function loadCategories(): Promise<void> {
   }
 }
 
-// Vista previa de la foto (en base64, que es lo que se enviará al servidor)
 imageInput.addEventListener("change", async (): Promise<void> => {
   const file = imageInput.files?.[0];
   if (!file) {

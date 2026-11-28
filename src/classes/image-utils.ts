@@ -1,8 +1,4 @@
 export class ImageUtils {
-  /**
-   * Lee un archivo de imagen y lo devuelve serializado en base64.
-   * @param file Archivo seleccionado en un input de tipo file.
-   */
   static toBase64(file: File): Promise<string> {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();

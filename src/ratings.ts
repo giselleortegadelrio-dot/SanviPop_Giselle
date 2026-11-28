@@ -29,24 +29,14 @@ const ratingTemplate = document.getElementById(
 ) as HTMLTemplateElement;
 const logoutLink = document.getElementById("logout") as HTMLAnchorElement;
 
-// Si la URL trae un id (ratings.html?id=3) se muestran sus valoraciones; si no, las propias
 const idParam = new URLSearchParams(location.search).get("id");
 const userId = idParam ? Number(idParam) : undefined;
 
-/**
- * Formatea una puntuación numérica como cadena de estrellas sobre 5.
- * @param score Puntuación entre 0 y 5.
- */
 function formatStars(score: number): string {
   const filled = Math.max(0, Math.min(5, Math.round(score)));
   return "★".repeat(filled) + "☆".repeat(5 - filled);
 }
 
-/**
- * Muestra la cabecera con los datos del usuario y su resumen de valoraciones.
- * @param user Usuario cuyas valoraciones se consultan.
- * @param ratings Lista de valoraciones recibidas.
- */
 function showUserSummary(user: User, ratings: Rating[]): void {
   document.title = `${user.name} — Ratings | SanviPop`;
   userProfileLink.href = user.me
@@ -73,10 +63,6 @@ function showUserSummary(user: User, ratings: Rating[]): void {
   ratingSummary.textContent = `${average.toFixed(1)} / 5 (${count} ${label})`;
 }
 
-/**
- * Crea la tarjeta de una valoración a partir de la plantilla HTML.
- * @param rating Valoración recibida por el usuario.
- */
 function createRatingCard(rating: Rating): DocumentFragment {
   const fragment = ratingTemplate.content.cloneNode(true) as DocumentFragment;
 
@@ -117,10 +103,6 @@ function createRatingCard(rating: Rating): DocumentFragment {
   return fragment;
 }
 
-/**
- * Renderiza la lista de valoraciones o el aviso de lista vacía.
- * @param ratings Valoraciones recibidas por el usuario.
- */
 function showRatings(ratings: Rating[]): void {
   emptyRatings.classList.toggle("d-none", ratings.length > 0);
   ratingsContainer.replaceChildren(
@@ -134,7 +116,6 @@ logoutLink.addEventListener("click", (event: Event): void => {
   location.assign("login.html");
 });
 
-/** Comprueba la sesión, valida el parámetro id y carga las valoraciones. */
 async function init(): Promise<void> {
   try {
     await authService.checkToken();

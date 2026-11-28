@@ -6,12 +6,11 @@ import { ErrorUtils } from "./classes/error-utils";
 const authService = new AuthService();
 const loginForm = document.getElementById("form-login") as HTMLFormElement;
 
-// Si ya hay una sesión válida, no hace falta hacer login
 authService
   .checkToken()
   .then(() => location.assign("index.html"))
   .catch(() => {
-    // Sin sesión válida: nos quedamos en el login
+    //opcional
   });
 
 loginForm.addEventListener("submit", async (event: Event): Promise<void> => {
@@ -23,13 +22,12 @@ loginForm.addEventListener("submit", async (event: Event): Promise<void> => {
       .value,
   };
 
-  // La ubicación es opcional: si el usuario no la permite, seguimos sin ella
   try {
     const coords = await MyGeolocation.getLocation();
     loginData.lat = coords.latitude;
     loginData.lng = coords.longitude;
   } catch {
-    // Sin ubicación
+    //es opcional
   }
 
   try {

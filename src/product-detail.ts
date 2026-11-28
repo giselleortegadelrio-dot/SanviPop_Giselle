@@ -58,18 +58,15 @@ const ratingTemplate = document.getElementById(
 ) as HTMLTemplateElement;
 const logoutLink = document.getElementById("logout") as HTMLAnchorElement;
 
-/** Texto y color de la etiqueta según el estado del producto. */
 const STATUSES: Record<Product["status"], { text: string; badge: string }> = {
   1: { text: "On sale", badge: "bg-success" },
   2: { text: "Reserved", badge: "bg-warning text-dark" },
   3: { text: "Sold", badge: "bg-danger" },
 };
 
-// El id del producto llega en la URL (product-detail.html?id=5)
 const idParam = new URLSearchParams(location.search).get("id");
 const productId = Number(idParam);
 
-/** Cambia el aspecto del botón de favoritos. */
 function renderBookmark(bookmarked: boolean): void {
   const icon = bookmarkBtn.querySelector("i") as HTMLElement;
   icon.className = bookmarked ? "bi bi-bookmark-fill" : "bi bi-bookmark";
@@ -79,23 +76,12 @@ function renderBookmark(bookmarked: boolean): void {
   bookmarkBtn.replaceChildren(icon, bookmarked ? " Saved" : " Save");
 }
 
-/**
- * Indica si el usuario autenticado es el comprador del producto.
- * @param product Producto a comprobar.
- */
 async function isBuyer(product: Product): Promise<boolean> {
   if (product.mine || !product.soldTo) return false;
   const me = await userService.getProfile();
   return product.soldTo.id === me.id;
 }
 
-/**
- * Crea la tarjeta con la valoración de uno de los participantes.
- * @param role Texto que indica el papel: "Buyer" o "Seller".
- * @param user Usuario que hizo la valoración.
- * @param score Puntuación de 1 a 5.
- * @param comment Comentario de la valoración.
- */
 function createRatingCard(
   role: string,
   user: User,
@@ -124,16 +110,11 @@ function createRatingCard(
   return fragment;
 }
 
-/**
- * Muestra la tarjeta de venta y valoraciones (solo si el producto está vendido).
- * @param product Producto a mostrar.
- */
 async function showTransaction(product: Product): Promise<void> {
   const sold = product.status === 3;
   transactionCard.classList.toggle("d-none", !sold);
   if (!sold) return;
 
-  // Al repintar (tras comprar o valorar) quitamos las valoraciones anteriores
   ratingsRow.querySelectorAll(".rating-card").forEach(card => card.remove());
 
   const buyerRating = product.rating?.buyerRating;
@@ -165,10 +146,8 @@ async function showTransaction(product: Product): Promise<void> {
       )
     );
   }
-  // Las valoraciones van al principio, antes del aviso de valoración pendiente
   ratingsRow.prepend(...cards);
 
-  // Aviso de pendiente: solo si participas en la venta y aún no has valorado
   const hasRated = product.mine
     ? typeof sellerRating === "number"
     : typeof buyerRating === "number";
@@ -178,10 +157,6 @@ async function showTransaction(product: Product): Promise<void> {
   ratingFormContainer.classList.add("d-none");
 }
 
-/**
- * Rellena la página con los datos del producto.
- * @param product Producto a mostrar.
- */
 async function showProduct(product: Product): Promise<void> {
   const status = STATUSES[product.status];
 
@@ -206,18 +181,12 @@ async function showProduct(product: Product): Promise<void> {
 
   renderBookmark(product.bookmarked);
 
-  // Comprar: solo si está en venta y no es tuyo. Borrar: solo si es tuyo.
   buyBtn.classList.toggle("d-none", product.status !== 1 || product.mine);
   deleteBtn.classList.toggle("d-none", !product.mine);
 
   await showTransaction(product);
 }
 
-/**
- * Envuelve un elemento en un enlace al perfil de un usuario.
- * @param element Elemento que se convierte en enlace.
- * @param userId Id del usuario al que lleva el enlace.
- */
 function linkToProfile(element: HTMLElement, userId: number): void {
   const link = document.createElement("a");
   link.href = `profile.html?id=${userId}`;
@@ -226,10 +195,6 @@ function linkToProfile(element: HTMLElement, userId: number): void {
   link.append(element);
 }
 
-/**
- * Muestra en el mapa la ubicación del vendedor.
- * @param owner Vendedor del producto.
- */
 function showSellerLocation(owner: User): void {
   const coordinates = { latitude: owner.lat, longitude: owner.lng };
   const mapService = new MapService(coordinates, "map");
@@ -256,7 +221,6 @@ buyBtn.addEventListener("click", async (): Promise<void> => {
 
   try {
     await productsService.buy(productId);
-    // La respuesta de comprar está vacía: volvemos a pedir el producto
     await showProduct(await productsService.get(productId));
   } catch (error) {
     alert(ErrorUtils.getMessage(error, "Could not buy the product"));
@@ -288,7 +252,6 @@ cancelRatingBtn.addEventListener("click", (): void => {
 ratingForm.addEventListener("submit", async (event: Event): Promise<void> => {
   event.preventDefault();
 
-  // El formulario tiene novalidate, así que validamos nosotros
   if (!ratingForm.reportValidity()) return;
 
   const score = (ratingForm.elements.namedItem("ratingScore") as RadioNodeList)
@@ -318,7 +281,6 @@ logoutLink.addEventListener("click", (event: Event): void => {
   location.assign("login.html");
 });
 
-/** Comprueba la sesión y el id, y carga el producto. */
 async function init(): Promise<void> {
   if (!idParam) {
     location.assign("index.html");

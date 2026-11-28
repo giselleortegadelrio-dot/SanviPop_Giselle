@@ -19,20 +19,14 @@ const productTemplate = document.getElementById(
 const loadMoreButton = document.getElementById("loadMore") as HTMLButtonElement;
 const logoutLink = document.getElementById("logout") as HTMLAnchorElement;
 
-// Filtros que llegan en la URL (por ejemplo, index.html?user=31&status=selling)
 const urlParams = new URLSearchParams(location.search);
 const userFilter = urlParams.get("user");
 const statusFilter = urlParams.get("status");
 
-// Estado actual de la búsqueda
 let page = 1;
 let search = "";
 let sort = "distance";
 
-/**
- * Crea la tarjeta de un producto a partir de la plantilla.
- * @param product Producto a mostrar.
- */
 function createProductCard(product: Product): DocumentFragment {
   const fragment = productTemplate.content.cloneNode(true) as DocumentFragment;
 
@@ -77,7 +71,6 @@ function createProductCard(product: Product): DocumentFragment {
   views.textContent = String(product.numVisits);
   distance.textContent = `${Formatters.distance.format(product.distance)} km`;
 
-  // Solo el propietario puede borrar el producto
   if (product.mine) {
     deleteButton.addEventListener("click", async (): Promise<void> => {
       if (!confirm(`Do you want to delete "${product.title}"?`)) return;
@@ -97,13 +90,11 @@ function createProductCard(product: Product): DocumentFragment {
   return fragment;
 }
 
-/** Muestra debajo del buscador los filtros que están activos. */
 function updateFilterInfo(): void {
   const filter = search ? `Filtered by "${search}"` : "Showing all products";
   filterInfo.textContent = `${filter}. Sorted by ${sort}.`;
 }
 
-/** Pide al servidor la página actual y la añade a la lista. */
 async function loadProducts(): Promise<void> {
   try {
     const resp = await productsService.getAll(
@@ -114,7 +105,6 @@ async function loadProducts(): Promise<void> {
       statusFilter
     );
 
-    // La lista solo se vacía al aplicar un filtro nuevo (página 1)
     if (page === 1) productsContainer.replaceChildren();
     productsContainer.append(
       ...resp.products.map(product => createProductCard(product))
@@ -147,7 +137,6 @@ logoutLink.addEventListener("click", (event: Event): void => {
   location.assign("login.html");
 });
 
-/** Comprueba la sesión y, si es válida, carga los productos. */
 async function init(): Promise<void> {
   try {
     await authService.checkToken();

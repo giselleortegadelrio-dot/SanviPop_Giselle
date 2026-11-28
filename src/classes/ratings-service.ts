@@ -13,15 +13,11 @@ export class RatingsService {
     this.#http = new Http();
   }
 
-  /**
-   * Obtiene las valoraciones recibidas por un usuario.
-   * @param id Id del usuario. Si no se indica, se obtienen las del usuario autenticado.
-   */
   async getByUser(id?: number): Promise<Rating[]> {
     const resp = await this.#http.get<RatingsResponse>(
       `${SERVER}/ratings/user/${id ?? "me"}`
     );
-    // Este endpoint devuelve rutas relativas en user.photo que deben resolverse contra SERVER
+
     return resp.ratings.map(rating => ({
       ...rating,
       user: {
@@ -35,10 +31,6 @@ export class RatingsService {
     }));
   }
 
-  /**
-   * Envía la valoración de una transacción.
-   * @param rating Puntuación, comentario e id del producto.
-   */
   async post(rating: RatingInsert): Promise<void> {
     await this.#http.post<SingleRatingResponse, RatingInsert>(
       `${SERVER}/ratings`,
