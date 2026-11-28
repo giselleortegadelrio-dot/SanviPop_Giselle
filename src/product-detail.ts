@@ -71,7 +71,7 @@ const productId = Number(idParam);
 
 /** Cambia el aspecto del botón de favoritos. */
 function renderBookmark(bookmarked: boolean): void {
-  const icon = document.createElement("i");
+  const icon = bookmarkBtn.querySelector("i") as HTMLElement;
   icon.className = bookmarked ? "bi bi-bookmark-fill" : "bi bi-bookmark";
 
   bookmarkBtn.classList.toggle("active", bookmarked);
