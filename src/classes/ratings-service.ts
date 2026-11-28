@@ -1,6 +1,9 @@
 import { SERVER } from "../constants";
-import type { RatingInsert } from "../interfaces/rating";
-import type { SingleRatingResponse } from "../interfaces/responses";
+import type { Rating, RatingInsert } from "../interfaces/rating";
+import type {
+  RatingsResponse,
+  SingleRatingResponse,
+} from "../interfaces/responses";
 import { Http } from "./http";
 
 export class RatingsService {
@@ -8,6 +11,28 @@ export class RatingsService {
 
   constructor() {
     this.#http = new Http();
+  }
+
+  /**
+   * Obtiene las valoraciones recibidas por un usuario.
+   * @param id Id del usuario. Si no se indica, se obtienen las del usuario autenticado.
+   */
+  async getByUser(id?: number): Promise<Rating[]> {
+    const resp = await this.#http.get<RatingsResponse>(
+      `${SERVER}/ratings/user/${id ?? "me"}`
+    );
+    // Este endpoint devuelve rutas relativas en user.photo que deben resolverse contra SERVER
+    return resp.ratings.map(rating => ({
+      ...rating,
+      user: {
+        ...rating.user,
+        photo:
+          rating.user.photo.startsWith("http") ||
+          rating.user.photo.startsWith("data:")
+            ? rating.user.photo
+            : `${SERVER}/${rating.user.photo.replace(/^\/+/, "")}`,
+      },
+    }));
   }
 
   /**
